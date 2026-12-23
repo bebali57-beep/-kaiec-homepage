@@ -529,20 +529,22 @@ textarea{min-height:150px;resize:vertical}
 @media(max-width:860px){.ct{grid-template-columns:1fr}form{grid-template-columns:1fr}.side{position:relative;top:0}}
 </style>
 <div class="sec" style="padding-top:72px"><div class="w ct">
- <form id="fm" novalidate>
-  <label>기관명 *<input id="f-org" autocomplete="organization"></label>
-  <label>담당자명 *<input id="f-name" autocomplete="name"></label>
-  <label>연락처 *<input id="f-tel" type="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
-  <label>이메일 *<input id="f-mail" type="email" autocomplete="email"></label>
-  <label>교육 분야<select id="f-cat"></select></label>
-  <label>교육 대상<select id="f-tg"><option>공무원·공공기관</option><option>기업 실무자</option><option>관리자·리더</option><option>교사·교육기관</option><option>대학생·청년</option><option>일반인·시니어</option></select></label>
-  <label>희망 일정<input id="f-date" placeholder="예: 3월 중순, 평일 오후"></label>
-  <label>예상 인원·시간<input id="f-size" placeholder="예: 30명, 4시간"></label>
-  <label class="f">교육 방식<select id="f-way"><option>출강 (대면)</option><option>온라인 실시간</option><option>미정 · 상담 후 결정</option></select></label>
-  <label class="f">요청 사항<textarea id="f-msg" placeholder="교육 목적, 교육생 수준, 실습 환경(PC 유무) 등을 적어 주세요."></textarea></label>
-  <label class="chk"><input type="checkbox" id="f-ok"><span>개인정보 수집·이용에 동의합니다. (<a href="#privacy">개인정보처리방침</a>)</span></label>
+ <form id="fm" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+  <input type="hidden" name="form-name" value="contact"><p hidden><label>bot<input name="bot-field"></label></p>
+  <label>기관명 *<input id="f-org" name="기관명" autocomplete="organization"></label>
+  <label>담당자명 *<input id="f-name" name="담당자" autocomplete="name"></label>
+  <label>연락처 *<input id="f-tel" name="연락처" type="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
+  <label>이메일 *<input id="f-mail" name="이메일" type="email" autocomplete="email"></label>
+  <label>교육 분야<select id="f-cat" name="교육분야"></select></label>
+  <label>교육 대상<select id="f-tg" name="교육대상"><option>공무원·공공기관</option><option>기업 실무자</option><option>관리자·리더</option><option>교사·교육기관</option><option>대학생·청년</option><option>일반인·시니어</option></select></label>
+  <label>희망 일정<input id="f-date" name="희망일정" placeholder="예: 3월 중순, 평일 오후"></label>
+  <label>예상 인원·시간<input id="f-size" name="인원시간" placeholder="예: 30명, 4시간"></label>
+  <label class="f">교육 방식<select id="f-way" name="교육방식"><option>출강 (대면)</option><option>온라인 실시간</option><option>미정 · 상담 후 결정</option></select></label>
+  <label class="f">요청 사항<textarea id="f-msg" name="요청사항" placeholder="교육 목적, 교육생 수준, 실습 환경(PC 유무) 등을 적어 주세요."></textarea></label>
+  <label class="chk"><input type="checkbox" id="f-ok" name="개인정보동의" value="동의"><span>개인정보 수집·이용에 동의합니다. (<a href="#privacy">개인정보처리방침</a>)</span></label>
   <p id="err" style="grid-column:1/-1;color:#d23a22;margin:0;font-weight:700" role="alert"></p>
   <div style="grid-column:1/-1"><button class="btn p" type="submit">의뢰서 작성 완료 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  <div id="ok" aria-live="polite" style="grid-column:1/-1;display:none;border-radius:22px;padding:32px;background:var(--nv);color:#fff"><b style="font-size:22px;display:block;margin-bottom:8px;color:var(--co2)">강의 의뢰가 접수되었습니다</b><p style="margin:0;color:#ffffffcc">확인 후 남겨주신 연락처로 맞춤 구성안과 함께 연락드리겠습니다. 급한 문의는 010-8718-2799로 전화 주세요.</p></div>
   <div id="out" aria-live="polite">
    <b style="font-size:18px">의뢰서가 준비되었습니다.</b>
    <p style="margin:6px 0 14px;color:var(--sub)">메일 앱으로 보내시거나, 내용을 복사해 <b>bebali57@gmail.com</b>으로 보내 주세요.</p>
@@ -675,8 +677,10 @@ $('fm').onsubmit=e=>{e.preventDefault();
  if(!$('f-ok').checked){$('err').textContent='개인정보 수집·이용에 동의해 주세요.';return}
  $('err').textContent='';const v=id=>$(id).value;
  const t=`[강의 의뢰] ${v('f-org')}\n\n기관명: ${v('f-org')}\n담당자: ${v('f-name')}\n연락처: ${v('f-tel')}\n이메일: ${v('f-mail')}\n교육 분야: ${v('f-cat')}\n교육 대상: ${v('f-tg')}\n희망 일정: ${v('f-date')}\n인원·시간: ${v('f-size')}\n교육 방식: ${v('f-way')}\n\n요청 사항:\n${v('f-msg')}`;
+ const sb=$('fm').querySelector('button[type=submit]');sb.disabled=true;sb.firstChild.textContent='보내는 중… ';
+ fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData($('fm'))).toString()}).then(r=>{if(!r.ok)throw 0;$('fm').querySelectorAll('label,#err,div:has(>button[type=submit])').forEach(el=>el.style.display='none');$('ok').style.display='block';$('ok').scrollIntoView({behavior:'smooth',block:'center'})}).catch(()=>{sb.disabled=false;sb.firstChild.textContent='의뢰서 작성 완료 ';
  $('ot').textContent=t;$('mbtn2').href='mailto:bebali57@gmail.com?subject='+encodeURIComponent('[강의 의뢰] '+v('f-org'))+'&body='+encodeURIComponent(t);
- $('out').style.display='block';$('out').scrollIntoView({behavior:'smooth',block:'center'})};
+ $('out').style.display='block';$('out').scrollIntoView({behavior:'smooth',block:'center'})})};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('ot').textContent);$('cp').textContent='복사되었습니다'}catch(_){$('cp').textContent='직접 선택해 복사해 주세요'}};
 
 /* reveal + counters */
